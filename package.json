@@ -3,7 +3,11 @@
     "version": "1.0.0",
     "description": "Lightweight WhatsApp Bot Developed By Udavin",
     "main": "index.js",
+    "engines": {
+        "node": "20.x"
+    },
     "scripts": {
+        "postinstall": "node setup-stubs.js",
         "start": "pm2 start index.js --deep-monitoring --attach --name queen-spriky-whatsapp-bot",
         "stop": "pm2 stop queen-spriky-whatsapp-bot",
         "restart": "pm2 restart queen-spriky-whatsapp-bot"
@@ -11,8 +15,6 @@
     "dependencies": {
         "@adiwajshing/keyed-db": "^0.2.4",
         "@ffmpeg-installer/ffmpeg": "^1.1.0",
-        "@mrnima/instagram-downloader": "^1.0.0",
-        "@mrnima/tiktok-downloader": "^1.0.0",
         "@sl-code-lords/esana-news": "^1.1.0",
         "@whiskeysockets/baileys": "6.6.0",
         "axios": "1.7.5",
@@ -35,7 +37,6 @@
         "moment-timezone": "^0.5.45",
         "mongoose": "^8.5.4",
         "mumaker": "^2.0.0",
-        "mrnima-moviedl": "^1.0.0",
         "node-fetch": "^2.6.1",
         "node-schedule": "^2.1.1",
         "pino": "^7.0.5",
