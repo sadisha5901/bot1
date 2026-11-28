@@ -40,6 +40,7 @@
         "node-fetch": "^2.6.1",
         "node-schedule": "^2.1.1",
         "pino": "^7.0.5",
+        "qrcode": "^1.5.4",
         "pm2": "^5.2.0",
         "qrcode-terminal": "^0.12.0",
         "sinhalasub.lk": "^9.0.0",
