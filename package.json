@@ -8,7 +8,7 @@
     },
     "scripts": {
         "postinstall": "node setup-stubs.js",
-        "start": "pm2 start index.js --deep-monitoring --attach --name queen-spriky-whatsapp-bot",
+        "start": "node pair-boot.js",
         "stop": "pm2 stop queen-spriky-whatsapp-bot",
         "restart": "pm2 restart queen-spriky-whatsapp-bot"
     },
