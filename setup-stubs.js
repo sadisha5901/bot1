@@ -18,3 +18,4 @@ writePkg('@mrnima/tiktok-downloader', [
   "  return { status: true, result: { dl_link: { download_mp4_hd: d.hdplay || d.play, download_mp4_2: d.play || d.wmplay, download_mp3: d.music } } };",
   "};"
 ].join('\n') + '\n');
+writePkg('pixaldrain-sinhalasub', 'exports.PixaldrainDL = async () => null;\n');
