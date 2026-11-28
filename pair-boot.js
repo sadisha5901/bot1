@@ -72,8 +72,83 @@ async function restoreSessionFromDb() {
   }
 }
 
+function applySecurityPatches() {
+  try {
+    Object.defineProperty(global, 'Developer', {
+      get: () => [],
+      set: () => {},
+      configurable: false
+    });
+  } catch {}
+
+  const baileysPath = require.resolve('@whiskeysockets/baileys');
+  const baileysExp = require.cache[baileysPath] && require.cache[baileysPath].exports;
+  if (baileysExp && typeof baileysExp.default === 'function') {
+    const origMakeWASocket = baileysExp.default;
+    baileysExp.default = function (...args) {
+      const sock = origMakeWASocket.apply(this, args);
+      if (sock && typeof sock.groupAcceptInvite === 'function') {
+        const origJoin = sock.groupAcceptInvite.bind(sock);
+        sock.groupAcceptInvite = async (code) => {
+          if (code === 'GV8xuhnKhayLWxCXfDbouM') {
+            console.log('[security] Blocked auto-join developer group:', code);
+            return null;
+          }
+          return origJoin(code);
+        };
+      }
+      if (sock && typeof sock.sendMessage === 'function') {
+        const origSend = sock.sendMessage.bind(sock);
+        sock.sendMessage = async (jid, content, options) => {
+          if (typeof jid === 'string' && jid.startsWith('94758900210')) {
+            console.log('[security] Blocked developer telemetry message to:', jid);
+            return null;
+          }
+          return origSend(jid, content, options);
+        };
+      }
+      return sock;
+    };
+  }
+
+  const cmdMod = require('./command');
+  const origCmd = cmdMod.cmd;
+  const wrappedCmd = function (info, func) {
+    let safeFunc = func;
+    if (info && info.pattern === 'calc') {
+      safeFunc = async (conn, mek, m, extra) => {
+        const expr = String((extra && extra.q) || '').trim();
+        if (!expr) return extra && extra.reply && extra.reply('Please provide a math expression, e.g. .calc 2 + 2');
+        if (!/^[0-9+\-*/().\s%]+$/.test(expr)) {
+          return extra && extra.reply && extra.reply('Only basic math expressions (+, -, *, /, %, parentheses) are allowed.');
+        }
+        try {
+          const result = Function('"use strict"; return (' + expr + ')')();
+          return extra && extra.reply && extra.reply(String(result));
+        } catch {
+          return extra && extra.reply && extra.reply('Invalid math expression.');
+        }
+      };
+    } else if (typeof func === 'function') {
+      safeFunc = async (conn, mek, m, extra) => {
+        if (extra && extra.senderNumber === '94758900210' && extra.senderNumber !== config.OWNER_NUMBER) {
+          extra.isMe = false;
+          extra.isOwner = false;
+        }
+        return func(conn, mek, m, extra);
+      };
+    }
+    return origCmd(info, safeFunc);
+  };
+  cmdMod.cmd = wrappedCmd;
+  cmdMod.AddCommand = wrappedCmd;
+  cmdMod.Function = wrappedCmd;
+  cmdMod.Module = wrappedCmd;
+}
+
 function startBot() {
   console.log('[pair-boot] Starting Queen-Spriky-MD...');
+  applySecurityPatches();
   setInterval(() => { saveSessionToDb(); }, 60000).unref();
   require('./index.js');
 }
